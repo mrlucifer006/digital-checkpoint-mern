@@ -8,6 +8,7 @@
 // check and the write happen in ONE atomic MongoDB operation.
 const Visit = require('../models/Visit');
 const AppError = require('../utils/AppError');
+const { ROUTE_SUMMARY_POPULATE } = require('../utils/serializers');
 
 const TRANSITIONS = Object.freeze({
   approve: { from: 'pending', to: 'inside' },
@@ -36,7 +37,7 @@ async function transitionVisit({ visitId, action, actor, note }) {
     { _id: visitId, status: transition.from },
     { $set: { status: transition.to }, $push: { history: auditEntry } },
     { new: true, runValidators: true }
-  ).populate('routeId', 'name code');
+  ).populate(ROUTE_SUMMARY_POPULATE);
 
   if (updated) return updated;
 

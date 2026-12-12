@@ -1,5 +1,9 @@
 // Controls exactly which fields leave the server.
-// Expects visit.routeId to be populated with { name, code }.
+// Expects visit.routeId to be populated with ROUTE_SUMMARY_POPULATE.
+
+// Pass to Query#populate or Document#populate before serializing a visit. It lives
+// here because routeSummary() below reads exactly these fields.
+const ROUTE_SUMMARY_POPULATE = Object.freeze({ path: 'routeId', select: 'name code' });
 
 function routeSummary(route) {
   return route && route.name ? { name: route.name, code: route.code } : null;
@@ -41,4 +45,4 @@ function toOfficerVisit(visit) {
   };
 }
 
-module.exports = { toPublicPass, toOfficerVisit };
+module.exports = { ROUTE_SUMMARY_POPULATE, toPublicPass, toOfficerVisit };

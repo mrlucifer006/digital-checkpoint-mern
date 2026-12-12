@@ -2,7 +2,7 @@ const Route = require('../models/Route');
 const Visit = require('../models/Visit');
 const AppError = require('../utils/AppError');
 const { generatePassCode } = require('../utils/passCode');
-const { toPublicPass, toOfficerVisit } = require('../utils/serializers');
+const { ROUTE_SUMMARY_POPULATE, toPublicPass, toOfficerVisit } = require('../utils/serializers');
 const { transitionVisit } = require('../services/visitTransitionService');
 
 const LIST_LIMIT = 50;
@@ -36,7 +36,7 @@ async function registerVisit(req, res) {
         status: 'pending',
         history: [{ action: 'register', fromStatus: null, toStatus: 'pending', actor: 'visitor' }],
       });
-      await visit.populate('routeId', 'name code'); // include route name/code in the response
+      await visit.populate(ROUTE_SUMMARY_POPULATE); // include route name/code in the response
       return res.status(201).json({ pass: toPublicPass(visit) });
     } catch (err) {
       if (!isDuplicatePassCode(err) || attempt === MAX_PASS_CODE_ATTEMPTS) throw err;
@@ -47,7 +47,7 @@ async function registerVisit(req, res) {
 // POST /api/visits/lookup — officer finds a visit by the code the visitor shows.
 async function lookupVisit(req, res) {
   const { passCode } = req.validated.body;
-  const visit = await Visit.findOne({ passCode }).populate('routeId', 'name code');
+  const visit = await Visit.findOne({ passCode }).populate(ROUTE_SUMMARY_POPULATE);
   if (!visit) {
     throw new AppError(404, 'PASS_NOT_FOUND', 'No visit found for this pass code');
   }
@@ -71,7 +71,7 @@ async function listVisits(req, res) {
   const filter = status ? { status } : {};
 
   const [visits, counts] = await Promise.all([
-    Visit.find(filter).sort({ createdAt: -1 }).limit(LIST_LIMIT).populate('routeId', 'name code'),
+    Visit.find(filter).sort({ createdAt: -1 }).limit(LIST_LIMIT).populate(ROUTE_SUMMARY_POPULATE),
     getStatusCounts(),
   ]);
 
