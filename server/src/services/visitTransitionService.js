@@ -36,7 +36,7 @@ async function transitionVisit({ visitId, action, actor, note }) {
   const updated = await Visit.findOneAndUpdate(
     { _id: visitId, status: transition.from },
     { $set: { status: transition.to }, $push: { history: auditEntry } },
-    { new: true, runValidators: true }
+    { returnDocument: 'after', runValidators: true }
   ).populate(ROUTE_SUMMARY_POPULATE);
 
   if (updated) return updated;
