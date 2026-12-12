@@ -9,6 +9,9 @@ const SEED_ROUTES = [
 ];
 
 async function seed({ officerUsername, officerPassword }) {
+  if (!officerPassword?.trim()) {
+    throw new Error('Set SEED_OFFICER_PASSWORD before running the seed command.');
+  }
   const summary = { routesCreated: 0, officerCreated: false };
 
   for (const route of SEED_ROUTES) {

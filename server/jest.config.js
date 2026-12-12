@@ -4,6 +4,6 @@ module.exports = {
   testEnvironment: 'node',
   setupFiles: ['<rootDir>/tests/setupEnv.js'],
   testMatch: ['<rootDir>/tests/**/*.test.js'],
-  // First run downloads a MongoDB binary for mongodb-memory-server, which can be slow.
+  // Binary preparation runs before Jest. Allow time here for database startup.
   testTimeout: 60000,
 };

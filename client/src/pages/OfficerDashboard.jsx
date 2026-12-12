@@ -15,6 +15,7 @@ export default function OfficerDashboard() {
   const [filter, setFilter] = useState('');
   const [data, setData] = useState(null); // { visits, counts }
   const [listError, setListError] = useState(null);
+  const [refreshVersion, setRefreshVersion] = useState(0);
 
   // Lookup + selected visit
   const [selected, setSelected] = useState(null);
@@ -29,6 +30,7 @@ export default function OfficerDashboard() {
   // response for an old filter (or an older poll) is dropped instead of overwriting
   // the list the officer is looking at.
   const latestRequestId = useRef(0);
+  const selectionVersion = useRef(0);
 
   const refresh = useCallback(async () => {
     const requestId = ++latestRequestId.current;
@@ -47,50 +49,64 @@ export default function OfficerDashboard() {
   useEffect(() => {
     refresh();
     const timer = setInterval(refresh, REFRESH_MS);
-    return () => clearInterval(timer);
-  }, [refresh]);
+    return () => {
+      clearInterval(timer);
+      latestRequestId.current += 1;
+    };
+  }, [refresh, refreshVersion]);
 
   function changeFilter(next) {
+    if (next === filter) return;
+    latestRequestId.current += 1;
+    setListError(null);
     setData(null); // show the loader for the new filter
     setFilter(next);
   }
 
   function selectVisit(visit) {
+    selectionVersion.current += 1;
+    setLookupLoading(false);
     setSelected(visit);
     setLookupError(null);
     setActionError(null);
   }
 
   async function handleLookup(passCode) {
+    const version = ++selectionVersion.current;
     setLookupLoading(true);
     setLookupError(null);
     setActionError(null);
     try {
       const { visit } = await lookupPass(passCode);
+      if (version !== selectionVersion.current) return;
       setSelected(visit);
     } catch (err) {
+      if (version !== selectionVersion.current) return;
       setSelected(null);
       setLookupError(err);
     } finally {
-      setLookupLoading(false);
+      if (version === selectionVersion.current) setLookupLoading(false);
     }
   }
 
   // Returns true on success so the detail panel can clear its note field.
   async function handleAction(visit, action, note) {
+    const version = ++selectionVersion.current;
+    setLookupLoading(false);
     setBusyAction(action);
     setActionError(null);
     try {
       const { visit: updated } = await transitionVisit(visit.id, action, note);
-      setSelected(updated);
+      if (version === selectionVersion.current) setSelected(updated);
       return true;
     } catch (err) {
+      if (version !== selectionVersion.current) return false;
       setActionError(err);
       // 409: someone else changed it first. Reload so the officer sees the real status.
       if (err.status === 409) {
         try {
           const { visit: fresh } = await lookupPass(visit.passCode);
-          setSelected(fresh);
+          if (version === selectionVersion.current) setSelected(fresh);
         } catch {
           /* keep showing the conflict message */
         }
@@ -98,7 +114,7 @@ export default function OfficerDashboard() {
       return false;
     } finally {
       setBusyAction(null);
-      refresh();
+      setRefreshVersion((current) => current + 1);
     }
   }
 
@@ -125,7 +141,7 @@ export default function OfficerDashboard() {
               onAction={handleAction}
               busyAction={busyAction}
               actionError={actionError}
-              onClose={() => setSelected(null)}
+              onClose={() => selectVisit(null)}
             />
           ) : (
             !lookupError && (

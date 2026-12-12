@@ -16,7 +16,7 @@ const config = Object.freeze({
   clientOrigin: process.env.CLIENT_ORIGIN || 'http://localhost:5173',
   seedOfficer: {
     username: process.env.SEED_OFFICER_USERNAME || 'officer',
-    password: process.env.SEED_OFFICER_PASSWORD || 'ChangeMe123!',
+    password: process.env.SEED_OFFICER_PASSWORD,
   },
 });
 

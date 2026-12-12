@@ -28,7 +28,7 @@ export default function PassCard({ pass }) {
       </button>
 
       <div className="mt-5 flex justify-center">
-        <QRCodeSVG value={pass.passCode} size={168} marginSize={2} title="Pass code QR" />
+        <QRCodeSVG value={pass.passCode} size={168} marginSize={2} role="img" aria-label="Pass code QR" />
       </div>
 
       <dl className="mt-5 grid grid-cols-2 gap-3 text-left text-sm">

@@ -2,7 +2,7 @@
 
 A web app for **forest and hill-route checkpoints**. Tourist groups register online before they travel and get an **opaque pass code** (with a QR of the same code). At the checkpoint, an officer looks up the code, **approves or rejects entry**, later **records exit**, and sees **live counts** of how many groups are pending, inside, exited or rejected.
 
-**The problem it solves:** paper registers at checkpoints are slow, easy to falsify, and make it hard to know who is still inside a protected area. This app gives each group a code that can't be guessed, enforces the entry/exit rules on the server, and keeps a tamper-evident audit history for every visit.
+Paper registers make it hard for officers to tell which groups are still inside a protected area. Each group receives a random pass code. When an officer approves entry, rejects a group or records exit, MongoDB saves the new status and the history entry together.
 
 ![Officer dashboard](docs/screenshots/04-dashboard.png)
 
@@ -28,7 +28,7 @@ A web app for **forest and hill-route checkpoints**. Tourist groups register onl
 - Strict request validation and one consistent JSON error format
 - Login rate limiting: 5 attempts per 15 minutes per IP
 - Idempotent seed script: 2 routes + 1 officer
-- 46 automated integration tests
+- Automated API and browser tests, including concurrent approvals and dashboard filter changes
 
 ---
 
@@ -146,7 +146,7 @@ MongoDB updates a single document atomically, so the check and the write can't b
 
 ## Setup and installation
 
-**Prerequisites:** Node.js 20+ (developed on Node 26), npm, a MongoDB Atlas cluster (the free tier works).
+Use Node.js 22.12 or newer and npm. For the running app, use MongoDB Atlas or a local MongoDB server. The automated tests start their own disposable database.
 
 ```bash
 git clone https://github.com/mrlucifer006/digital-checkpoint-mern.git
@@ -161,10 +161,12 @@ Fill in `server/.env`:
 |---|---|
 | `MONGODB_URI` | Atlas connection string **with a database name**, e.g. `mongodb+srv://user:pass@cluster.mongodb.net/digital_checkpoint?retryWrites=true&w=majority` |
 | `JWT_SECRET` | a long random string: `node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"` |
-| `SEED_OFFICER_USERNAME` / `SEED_OFFICER_PASSWORD` | the officer account the seed script creates |
+| `SEED_OFFICER_USERNAME` / `SEED_OFFICER_PASSWORD` | Choose the officer username and set a private password before seeding. A second seed preserves the existing account's password. |
 | `PORT`, `CLIENT_ORIGIN`, `JWT_EXPIRES_IN` | defaults: `4000`, `http://localhost:5173`, `8h` |
 
 **Atlas checklist:** database user created → your IP allowed under *Network Access* → connection string pasted into `MONGODB_URI`.
+
+For a local MongoDB server, set `MONGODB_URI=mongodb://127.0.0.1:27017/digital_checkpoint`.
 
 ## Running the application
 
@@ -184,7 +186,18 @@ Production build of the client: `npm run build:client` (output in `client/dist`)
 npm test
 ```
 
-46 Jest + Supertest integration tests run against a fresh **in-memory MongoDB** per file, so Atlas isn't needed. The first run downloads a MongoDB binary (~100 MB) once.
+Jest and Supertest run against a fresh MongoDB instance per test file. Installation and testing share a binary cache. On a first run, `npm test` prepares the binary before Jest starts its timed hooks. Allow for a platform-specific download (about 882 MiB on Windows for MongoDB 8.3.16). An existing compatible binary can also be selected with `MONGOMS_SYSTEM_BINARY`.
+
+To run the browser checks from the repository root:
+
+```bash
+npm exec --prefix client -- playwright install chromium
+npm run test:browser
+```
+
+Playwright builds the React client and exercises registration, pass recovery after reload, officer login, lookup, entry and exit through the Express API. A second test holds an approval response while the officer changes the filter and selects another group. It checks both the visible selection and the filter sent to the API.
+
+The [GitHub Actions workflow](.github/workflows/test.yml) runs both suites on pushes and pull requests. For a walkthrough of concurrency from the database to the UI, see the [guarded MongoDB update](server/src/services/visitTransitionService.js), the [two-officer API test](server/tests/transitions.test.js), and the [dashboard browser test](client/tests/checkpoint.spec.js).
 
 | File | What it covers |
 |---|---|
@@ -203,6 +216,8 @@ npm test
 ## AI development experience — Code0
 
 I used the **Code0** VS Code extension on top of a working baseline to understand, harden, debug, test and refactor the project. For each task I reviewed the change, ran the test suite, and checked the behaviour myself before committing. Code0 also leaves a task note in `.code0/tasks/` when a plan is approved.
+
+The repository includes the [Code0 rate-limiting task note](.code0/tasks/6b1d0566d7eb80308e11dbfa.md), the [implementation and dashboard fix](https://github.com/mrlucifer006/digital-checkpoint-mern/commit/7fad5db), the [auth test changes](https://github.com/mrlucifer006/digital-checkpoint-mern/commit/6cc00fd) and the [route refactor](https://github.com/mrlucifer006/digital-checkpoint-mern/commit/7acb751).
 
 ### Task 1: Understanding the concurrency logic
 - **Prompt:** "Explain how `visitTransitionService.js` prevents two officers from approving the same visit at the same time … would it still be safe with `findById` + check in JavaScript + `save()`?"
@@ -260,4 +275,4 @@ This project rebuilds an earlier beginner version of the same idea (Express + My
 | No input validation | Strict zod schemas on every endpoint |
 | Status split across `entry_status` / `exit_status` | Single `status` field and an explicit state machine |
 | No audit trail | Embedded `history`, written atomically with each change |
-| No tests | 46 integration tests, including a concurrency test |
+| No tests | API integration tests plus browser tests for the visitor and officer workflows |
