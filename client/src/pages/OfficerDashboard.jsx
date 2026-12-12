@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { listVisits, lookupPass, transitionVisit } from '../api/endpoints.js';
 import LookupBar from '../components/LookupBar.jsx';
 import StatusCounts from '../components/StatusCounts.jsx';
@@ -25,12 +25,20 @@ export default function OfficerDashboard() {
   const [busyAction, setBusyAction] = useState(null);
   const [actionError, setActionError] = useState(null);
 
+  // Every list request takes a new id; only the newest one may write state. A slow
+  // response for an old filter (or an older poll) is dropped instead of overwriting
+  // the list the officer is looking at.
+  const latestRequestId = useRef(0);
+
   const refresh = useCallback(async () => {
+    const requestId = ++latestRequestId.current;
     try {
       const result = await listVisits(filter);
+      if (requestId !== latestRequestId.current) return;
       setData(result);
       setListError(null);
     } catch (err) {
+      if (requestId !== latestRequestId.current) return;
       setListError(err);
     }
   }, [filter]);

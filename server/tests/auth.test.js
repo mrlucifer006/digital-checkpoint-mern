@@ -1,5 +1,7 @@
+const express = require('express');
 const request = require('supertest');
 const app = require('../src/app');
+const { createLoginLimiter } = require('../src/middleware/rateLimit');
 const db = require('./helpers/testDb');
 
 beforeAll(db.startDb);
@@ -39,6 +41,28 @@ describe('POST /api/auth/login', () => {
 
     expect(res.status).toBe(400);
     expect(res.body.error.code).toBe('VALIDATION_ERROR');
+  });
+
+  it('returns 429 on the 6th attempt within the window', async () => {
+    // The app's own limiter is skipped under NODE_ENV=test, so put a fresh one with
+    // the real settings in front of the real app.
+    const limited = express();
+    limited.post('/api/auth/login', createLoginLimiter());
+    limited.use(app);
+
+    const attempt = () =>
+      request(limited).post('/api/auth/login').send({ username: 'officer', password: 'wrong' });
+
+    for (let i = 1; i <= 5; i += 1) {
+      const res = await attempt();
+      expect(res.status).toBe(401);
+    }
+
+    const res = await attempt();
+    expect(res.status).toBe(429);
+    expect(res.body).toEqual({
+      error: { code: 'TOO_MANY_REQUESTS', message: expect.any(String) },
+    });
   });
 });
 
