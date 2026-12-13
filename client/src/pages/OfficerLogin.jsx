@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
-import { useAuth } from '../auth/AuthContext.jsx';
+import { useAuth } from '../auth/useAuth.js';
 import ErrorAlert from '../components/ErrorAlert.jsx';
 
 export default function OfficerLogin() {
@@ -35,15 +35,38 @@ export default function OfficerLogin() {
       <h1 className="text-2xl font-bold">Officer sign in</h1>
       <form onSubmit={handleSubmit} className="card mt-6 space-y-4">
         <div>
-          <label htmlFor="username" className="label">Username</label>
-          <input id="username" className="input" autoComplete="username" value={username} onChange={(e) => setUsername(e.target.value)} required />
+          <label htmlFor="username" className="label">
+            Username
+          </label>
+          <input
+            id="username"
+            className="input"
+            autoComplete="username"
+            value={username}
+            onChange={(e) => setUsername(e.target.value)}
+            required
+          />
         </div>
         <div>
-          <label htmlFor="password" className="label">Password</label>
-          <input id="password" type="password" className="input" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required />
+          <label htmlFor="password" className="label">
+            Password
+          </label>
+          <input
+            id="password"
+            type="password"
+            className="input"
+            autoComplete="current-password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            required
+          />
         </div>
         <ErrorAlert error={error} />
-        <button type="submit" className="btn btn-primary w-full" disabled={submitting || !username || !password}>
+        <button
+          type="submit"
+          className="btn btn-primary w-full"
+          disabled={submitting || !username || !password}
+        >
           {submitting ? 'Signing in…' : 'Sign in'}
         </button>
       </form>

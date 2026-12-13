@@ -14,7 +14,6 @@ function notFound(req, _res, next) {
 }
 
 // Express recognizes an error handler by its 4 arguments.
-// eslint-disable-next-line no-unused-vars
 function errorHandler(err, _req, res, _next) {
   if (err instanceof AppError) {
     return sendError(res, err.status, err.code, err.message, err.details);

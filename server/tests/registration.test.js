@@ -27,7 +27,9 @@ describe('GET /api/routes', () => {
 
 describe('POST /api/visits (public registration)', () => {
   it('creates a pending visit and returns only visitor-safe fields', async () => {
-    const res = await request(app).post('/api/visits').send(await validBody());
+    const res = await request(app)
+      .post('/api/visits')
+      .send(await validBody());
 
     expect(res.status).toBe(201);
     const { pass } = res.body;
@@ -57,7 +59,9 @@ describe('POST /api/visits (public registration)', () => {
     ['numeric string', '4'],
     ['too large', 51],
   ])('rejects groupSize that is %s with 400', async (_label, groupSize) => {
-    const res = await request(app).post('/api/visits').send(await validBody({ groupSize }));
+    const res = await request(app)
+      .post('/api/visits')
+      .send(await validBody({ groupSize }));
 
     expect(res.status).toBe(400);
     expect(res.body.error.code).toBe('VALIDATION_ERROR');
@@ -73,7 +77,9 @@ describe('POST /api/visits (public registration)', () => {
   });
 
   it('rejects unknown fields such as a client-supplied status', async () => {
-    const res = await request(app).post('/api/visits').send(await validBody({ status: 'inside' }));
+    const res = await request(app)
+      .post('/api/visits')
+      .send(await validBody({ status: 'inside' }));
 
     expect(res.status).toBe(400);
     expect(res.body.error.details[0].path).toBe('status');

@@ -15,6 +15,8 @@
     "dev:client": "npm run dev --prefix client",
     "build:client": "npm run build --prefix client",
     "test": "npm test --prefix server",
-    "test:browser": "npm run test:browser --prefix client"
+    "test:browser": "npm run test:browser --prefix client",
+    "lint": "npm run lint --prefix server && npm run lint --prefix client",
+    "format": "npm run format --prefix server && npm run format --prefix client"
   }
 }

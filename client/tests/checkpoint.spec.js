@@ -10,6 +10,8 @@ const app = require('../../server/src/app.js');
 
 // Each browser test gets the production client, the real API and its own seeded database.
 const test = base.extend({
+  // Playwright reads fixture dependencies from this destructuring, so it must stay `{}`.
+  // eslint-disable-next-line no-empty-pattern
   baseURL: async ({}, use) => {
     let api;
     let client;
@@ -76,9 +78,13 @@ test('a delayed approval respects the current filter and selected group', async 
   await row(/First group/).click();
 
   let resume;
-  const held = new Promise((resolve) => { resume = resolve; });
+  const held = new Promise((resolve) => {
+    resume = resolve;
+  });
   let saved;
-  const persisted = new Promise((resolve) => { saved = resolve; });
+  const persisted = new Promise((resolve) => {
+    saved = resolve;
+  });
   await page.route('**/api/visits/*/status', async (route) => {
     const response = await route.fetch();
     saved(response.status());

@@ -91,7 +91,8 @@ server/
 client/
   src/
     api/           client.js (fetch wrapper, JWT, errors), endpoints.js
-    auth/          AuthContext (token storage, login/logout)
+    auth/          AuthContext (token storage, login/logout), useAuth hook
+    constants/     status labels shared by badges and count tiles
     components/    StatusBadge, PassCard, LookupBar, StatusCounts, VisitTable, VisitDetail, ...
     pages/         RegisterPage, PassViewPage, OfficerLogin, OfficerDashboard
 docs/screenshots/  images used in this README
@@ -205,7 +206,18 @@ The [GitHub Actions workflow](.github/workflows/test.yml) runs both suites on pu
 | `registration.test.js` | valid registration returns only safe fields; unique codes; **400** for groupSize `0`, `-2`, `2.5`, `"4"`, `51`, missing fields, an unknown `status` key, an unknown route, malformed JSON |
 | `officer.test.js` | **404** for an unknown pass code; case-insensitive lookup; list counts and the `?status=` filter |
 | `transitions.test.js` | happy path with audit history; **409** for exit-before-entry, approve-after-reject, reject-when-inside, double exit; 404/400 cases; **two concurrent approvals via `Promise.all` → exactly one 200 and one 409** |
-| `seed.test.js` | seed is idempotent; passwords stored as bcrypt hashes |
+| `seed.test.js` | seed is idempotent; passwords stored as bcrypt hashes; seed refuses to run without an explicit officer password |
+
+All **47** server tests and both browser tests pass locally and in CI.
+
+### Linting and formatting
+
+```bash
+npm run lint      # ESLint + Prettier check for server/ and client/
+npm run format    # apply Prettier formatting
+```
+
+Both packages use ESLint (`@eslint/js` recommended rules; the client also uses the React Hooks and React Refresh plugins) and Prettier (shared `.prettierrc.json`). `npm run lint` fails on any error or warning, and CI runs it before the tests.
 
 `npm test` runs Jest with `--experimental-vm-modules`, because MongoDB driver 7 loads some modules through dynamic `import()`, which Jest's sandbox blocks otherwise. Without the flag every connection fails with *"Missing required sub-document 'driver' in the client metadata document"*. Finding this was one of the debugging steps in the project.
 
@@ -217,7 +229,17 @@ The [GitHub Actions workflow](.github/workflows/test.yml) runs both suites on pu
 
 I used the **Code0** VS Code extension on top of a working baseline to understand, harden, debug, test and refactor the project. For each task I reviewed the change, ran the test suite, and checked the behaviour myself before committing. Code0 also leaves a task note in `.code0/tasks/` when a plan is approved.
 
-The repository includes the [Code0 rate-limiting task note](.code0/tasks/6b1d0566d7eb80308e11dbfa.md), the [implementation and dashboard fix](https://github.com/mrlucifer006/digital-checkpoint-mern/commit/7fad5db), the [auth test changes](https://github.com/mrlucifer006/digital-checkpoint-mern/commit/6cc00fd) and the [route refactor](https://github.com/mrlucifer006/digital-checkpoint-mern/commit/7acb751).
+### Where Code0's work shows in this repository
+
+| Evidence | What it shows | Tasks |
+|---|---|---|
+| Commit [`7fad5db`](https://github.com/mrlucifer006/digital-checkpoint-mern/commit/7fad5db) | Made through a Code0 plan: the message records `code0 work 6b1d0566d7eb80308e11dbfa, task e9e6cb3d` and the trailer `Co-authored-by: Code-Zero`. Adds `server/src/middleware/rateLimit.js`, the 429 test and the dashboard request-id fix | 2, 3 |
+| Task note [`.code0/tasks/6b1d0566d7eb80308e11dbfa.md`](.code0/tasks/6b1d0566d7eb80308e11dbfa.md) | Written by Code0 when the rate-limit plan was approved; it records the prompt, the plan id and the completed task | 3 |
+| Branch [`code0/c-users-sanja-code0-plans-login-rate-limit`](https://github.com/mrlucifer006/digital-checkpoint-mern/tree/code0/c-users-sanja-code0-plans-login-rate-limit) | The branch Code0 created for that plan; its history is fully merged into `main` | 3 |
+| Commit [`6cc00fd`](https://github.com/mrlucifer006/digital-checkpoint-mern/commit/6cc00fd) | "Add auth tests: expired token, wrong scheme, non-officer role (assisted by Code0)" | 4 |
+| Commit [`7acb751`](https://github.com/mrlucifer006/digital-checkpoint-mern/commit/7acb751) | "Refactor: share route populate option via ROUTE_SUMMARY_POPULATE (assisted by Code0)" | 5 |
+
+Task 1 was an explanation only and changed no code, so it has no commit; the test it relies on is in [`transitions.test.js`](server/tests/transitions.test.js).
 
 ### Task 1: Understanding the concurrency logic
 - **Prompt:** "Explain how `visitTransitionService.js` prevents two officers from approving the same visit at the same time … would it still be safe with `findById` + check in JavaScript + `save()`?"
@@ -240,13 +262,13 @@ The repository includes the [Code0 rate-limiting task note](.code0/tasks/6b1d056
 ### Task 4: Filling auth test gaps
 - **Prompt:** "Write tests for cases not covered yet: an expired JWT → 401, a valid JWT with a non-officer role → 403, a header like `Token abc` → 401."
 - **How Code0 helped:** it added a `signToken` helper using the real test secret, so each token fails only for the reason being tested, and parameterised the cases over all three officer endpoints.
-- **What I verified:** the suite grew from 37 to 46 tests and all pass. Each new test checks the exact error code and message from `middleware/auth.js`, so removing the role check or the expiry check makes them fail.
+- **What I verified:** the suite grew from 37 to 46 tests and all pass (47 today, after a later seed test). Each new test checks the exact error code and message from `middleware/auth.js`, so removing the role check or the expiry check makes them fail.
 - **Outcome:** commit `6cc00fd`; the 403 path in `auth.js` is now tested.
 
 ### Task 5: Refactoring duplicated populate calls
 - **Prompt:** "`visitController.js` and the transition service both call `.populate('routeId', 'name code')` in several places. Suggest a clean refactor without changing any API response."
 - **How Code0 helped:** it introduced `ROUTE_SUMMARY_POPULATE` in `utils/serializers.js`, next to `routeSummary()`, which reads exactly those fields, and used it in all four places.
-- **What I verified:** I reviewed the diff (no behaviour change), and all 46 tests still pass, including the registration, lookup, list and transition tests that check the `route` field in responses.
+- **What I verified:** I reviewed the diff (no behaviour change), and all 46 tests at the time (47 today) still pass, including the registration, lookup, list and transition tests that check the `route` field in responses.
 - **Outcome:** commit `7acb751`; one source of truth for which route fields are loaded and serialized.
 
 ### Reflection

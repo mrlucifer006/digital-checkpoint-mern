@@ -33,7 +33,9 @@ export default function PassViewPage() {
     <div className="space-y-6">
       <div className="text-center">
         <h1 className="text-2xl font-bold">You're registered!</h1>
-        <p className="mt-1 text-slate-600">Save this pass and show it to the officer at the checkpoint.</p>
+        <p className="mt-1 text-slate-600">
+          Save this pass and show it to the officer at the checkpoint.
+        </p>
       </div>
       <PassCard pass={pass} />
       <p className="text-center">

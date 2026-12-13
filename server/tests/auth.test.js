@@ -76,8 +76,14 @@ describe('POST /api/auth/login', () => {
 describe('Officer endpoints without a valid token → 401', () => {
   const cases = [
     ['GET /api/visits', (r) => r.get('/api/visits')],
-    ['POST /api/visits/lookup', (r) => r.post('/api/visits/lookup').send({ passCode: 'DCP-AAAA-AAAA' })],
-    ['PATCH /api/visits/:id/status', (r) => r.patch('/api/visits/64b000000000000000000000/status').send({ action: 'approve' })],
+    [
+      'POST /api/visits/lookup',
+      (r) => r.post('/api/visits/lookup').send({ passCode: 'DCP-AAAA-AAAA' }),
+    ],
+    [
+      'PATCH /api/visits/:id/status',
+      (r) => r.patch('/api/visits/64b000000000000000000000/status').send({ action: 'approve' }),
+    ],
   ];
 
   it.each(cases)('%s with no Authorization header', async (_name, send) => {
@@ -98,7 +104,10 @@ describe('Officer endpoints without a valid token → 401', () => {
     const res = await send(request(app)).set('Authorization', `Bearer ${expired}`);
 
     expect(res.status).toBe(401);
-    expect(res.body.error).toEqual({ code: 'UNAUTHENTICATED', message: 'Invalid or expired token' });
+    expect(res.body.error).toEqual({
+      code: 'UNAUTHENTICATED',
+      message: 'Invalid or expired token',
+    });
   });
 
   it.each(cases)('%s with a wrong auth scheme ("Token abc")', async (_name, send) => {
@@ -115,8 +124,14 @@ describe('Officer endpoints without a valid token → 401', () => {
 describe('Officer endpoints with a valid token for a non-officer role → 403', () => {
   const cases = [
     ['GET /api/visits', (r) => r.get('/api/visits')],
-    ['POST /api/visits/lookup', (r) => r.post('/api/visits/lookup').send({ passCode: 'DCP-AAAA-AAAA' })],
-    ['PATCH /api/visits/:id/status', (r) => r.patch('/api/visits/64b000000000000000000000/status').send({ action: 'approve' })],
+    [
+      'POST /api/visits/lookup',
+      (r) => r.post('/api/visits/lookup').send({ passCode: 'DCP-AAAA-AAAA' }),
+    ],
+    [
+      'PATCH /api/visits/:id/status',
+      (r) => r.patch('/api/visits/64b000000000000000000000/status').send({ action: 'approve' }),
+    ],
   ];
 
   it.each(cases)('%s with role "visitor"', async (_name, send) => {

@@ -1,11 +1,11 @@
 // Holds the logged-in officer for the whole app. The JWT lives in localStorage
 // (via tokenStore) so a page refresh keeps the officer signed in.
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { setUnauthorizedHandler, tokenStore } from '../api/client.js';
 import * as api from '../api/endpoints.js';
+import { AuthContext } from './useAuth.js';
 
 const USER_KEY = 'dcp_user';
-const AuthContext = createContext(null);
 
 function readStoredUser() {
   try {
@@ -47,10 +47,4 @@ export function AuthProvider({ children }) {
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
-}
-
-export function useAuth() {
-  const ctx = useContext(AuthContext);
-  if (!ctx) throw new Error('useAuth must be used inside <AuthProvider>');
-  return ctx;
 }

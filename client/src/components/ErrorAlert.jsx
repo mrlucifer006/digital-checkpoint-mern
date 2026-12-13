@@ -4,7 +4,10 @@ export default function ErrorAlert({ error, onRetry }) {
   const details = error.details || [];
 
   return (
-    <div role="alert" className="rounded-lg border border-rose-200 bg-rose-50 p-3 text-sm text-rose-800">
+    <div
+      role="alert"
+      className="rounded-lg border border-rose-200 bg-rose-50 p-3 text-sm text-rose-800"
+    >
       <p className="font-medium">{error.message || 'Something went wrong'}</p>
       {details.length > 0 && (
         <ul className="mt-1 list-inside list-disc">

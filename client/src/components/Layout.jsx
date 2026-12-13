@@ -1,5 +1,5 @@
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
-import { useAuth } from '../auth/AuthContext.jsx';
+import { useAuth } from '../auth/useAuth.js';
 
 const navClass = ({ isActive }) =>
   `rounded-md px-3 py-1.5 text-sm font-medium ${

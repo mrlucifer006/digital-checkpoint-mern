@@ -12,11 +12,17 @@ const loginBody = z.strictObject({
 
 const registerVisitBody = z.strictObject({
   routeId: objectId,
-  leaderName: z.string().trim().min(2, { error: 'leaderName must be at least 2 characters' }).max(80),
+  leaderName: z
+    .string()
+    .trim()
+    .min(2, { error: 'leaderName must be at least 2 characters' })
+    .max(80),
   phone: z
     .string()
     .trim()
-    .regex(/^\+?[0-9][0-9 -]{6,18}$/, { error: 'phone must be 7-19 digits, optionally starting with +' }),
+    .regex(/^\+?[0-9][0-9 -]{6,18}$/, {
+      error: 'phone must be 7-19 digits, optionally starting with +',
+    }),
   vehicleNumber: z.string().trim().max(20).optional(),
   // Must be a real JSON integer: 0, -1, 2.5 and "4" are all rejected.
   groupSize: z
@@ -28,12 +34,7 @@ const registerVisitBody = z.strictObject({
 
 const lookupBody = z.strictObject({
   // Normalize what the officer typed: trim and uppercase.
-  passCode: z
-    .string()
-    .trim()
-    .toUpperCase()
-    .min(1, { error: 'passCode is required' })
-    .max(32),
+  passCode: z.string().trim().toUpperCase().min(1, { error: 'passCode is required' }).max(32),
 });
 
 const listVisitsQuery = z.object({
@@ -43,7 +44,9 @@ const listVisitsQuery = z.object({
 const visitIdParams = z.object({ id: objectId });
 
 const transitionBody = z.strictObject({
-  action: z.enum(['approve', 'reject', 'exit'], { error: 'action must be approve, reject or exit' }),
+  action: z.enum(['approve', 'reject', 'exit'], {
+    error: 'action must be approve, reject or exit',
+  }),
   note: z.string().trim().max(200).optional(),
 });
 

@@ -33,7 +33,12 @@ export default function VisitDetail({ visit, onAction, busyAction, actionError, 
         <div className="flex items-center gap-2">
           <StatusBadge status={visit.status} />
           {onClose && (
-            <button type="button" onClick={onClose} className="text-slate-400 hover:text-slate-600" aria-label="Close">
+            <button
+              type="button"
+              onClick={onClose}
+              className="text-slate-400 hover:text-slate-600"
+              aria-label="Close"
+            >
               ✕
             </button>
           )}
@@ -83,7 +88,9 @@ export default function VisitDetail({ visit, onAction, busyAction, actionError, 
           </div>
         </div>
       ) : (
-        <p className="mt-5 text-sm text-slate-500">No further actions: this visit is {visit.status}.</p>
+        <p className="mt-5 text-sm text-slate-500">
+          No further actions: this visit is {visit.status}.
+        </p>
       )}
 
       {actionError && (

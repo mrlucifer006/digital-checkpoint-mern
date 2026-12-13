@@ -6,8 +6,7 @@ export const login = (username, password) =>
 
 export const getRoutes = () => apiRequest('/routes');
 
-export const registerVisit = (payload) =>
-  apiRequest('/visits', { method: 'POST', body: payload });
+export const registerVisit = (payload) => apiRequest('/visits', { method: 'POST', body: payload });
 
 export const lookupPass = (passCode) =>
   apiRequest('/visits/lookup', { method: 'POST', body: { passCode }, auth: true });

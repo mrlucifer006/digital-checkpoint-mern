@@ -27,7 +27,9 @@ function assertConfig() {
   if (!config.jwtSecret) missing.push('JWT_SECRET');
   if (!isTest && !config.mongoUri) missing.push('MONGODB_URI');
   if (missing.length) {
-    throw new Error(`Missing required environment variables: ${missing.join(', ')} (see server/.env.example)`);
+    throw new Error(
+      `Missing required environment variables: ${missing.join(', ')} (see server/.env.example)`
+    );
   }
 }
 

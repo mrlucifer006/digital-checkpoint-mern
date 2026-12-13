@@ -1,4 +1,4 @@
-import { STATUS_LABELS } from './StatusBadge.jsx';
+import { STATUS_LABELS } from '../constants/status.js';
 
 const TILES = [
   { key: '', label: 'All' },

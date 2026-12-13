@@ -8,7 +8,9 @@
     "build": "vite build",
     "preview": "vite preview",
     "pretest:browser": "npm run pretest --prefix ../server && npm run build",
-    "test:browser": "playwright test tests"
+    "test:browser": "playwright test tests",
+    "lint": "eslint . --max-warnings 0 && prettier --check \"src/**/*.{js,jsx,css}\" \"tests/**/*.js\" \"*.{js,html,json}\"",
+    "format": "prettier --write \"src/**/*.{js,jsx,css}\" \"tests/**/*.js\" \"*.{js,html,json}\""
   },
   "dependencies": {
     "qrcode.react": "^4.2.0",
@@ -17,9 +19,16 @@
     "react-router-dom": "^7.18.7"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
     "@playwright/test": "^1.66.0",
     "@tailwindcss/vite": "^4.3.5",
     "@vitejs/plugin-react": "^6.3.1",
+    "eslint": "^10.17.0",
+    "eslint-config-prettier": "^10.2.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "eslint-plugin-react-refresh": "^0.5.8",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.2",
     "tailwindcss": "^4.3.5",
     "vite": "^8.4.2"
   }

@@ -16,6 +16,7 @@ jobs:
             server/package-lock.json
             client/package-lock.json
       - run: npm run install:all
+      - run: npm run lint
       - run: npm test
       - run: npm exec --prefix client -- playwright install --with-deps chromium
       - run: npm run test:browser

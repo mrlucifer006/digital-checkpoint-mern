@@ -1,4 +1,4 @@
-@import "tailwindcss";
+@import 'tailwindcss';
 
 /* A few reusable building blocks so JSX class lists stay short. */
 @layer components {

@@ -32,17 +32,20 @@ export default function OfficerDashboard() {
   const latestRequestId = useRef(0);
   const selectionVersion = useRef(0);
 
-  const refresh = useCallback(async () => {
+  // State is only set in the callbacks, after the request finishes.
+  const refresh = useCallback(() => {
     const requestId = ++latestRequestId.current;
-    try {
-      const result = await listVisits(filter);
-      if (requestId !== latestRequestId.current) return;
-      setData(result);
-      setListError(null);
-    } catch (err) {
-      if (requestId !== latestRequestId.current) return;
-      setListError(err);
-    }
+    return listVisits(filter).then(
+      (result) => {
+        if (requestId !== latestRequestId.current) return;
+        setData(result);
+        setListError(null);
+      },
+      (err) => {
+        if (requestId !== latestRequestId.current) return;
+        setListError(err);
+      }
+    );
   }, [filter]);
 
   // Load now, then poll. Re-runs when the filter changes.
@@ -123,7 +126,9 @@ export default function OfficerDashboard() {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold">Checkpoint dashboard</h1>
-          <p className="text-sm text-slate-500">Counts refresh every {REFRESH_MS / 1000} seconds.</p>
+          <p className="text-sm text-slate-500">
+            Counts refresh every {REFRESH_MS / 1000} seconds.
+          </p>
         </div>
       </div>
 
