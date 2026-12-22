@@ -1,5 +1,11 @@
 # Digital Checkpoint System — MERN
 
+[![Tests](https://github.com/mrlucifer006/digital-checkpoint-mern/actions/workflows/test.yml/badge.svg)](https://github.com/mrlucifer006/digital-checkpoint-mern/actions/workflows/test.yml)
+![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
+![Express](https://img.shields.io/badge/Express-5-000000?logo=express)
+![MongoDB](https://img.shields.io/badge/MongoDB-Mongoose%209-47A248?logo=mongodb&logoColor=white)
+![Node.js](https://img.shields.io/badge/Node.js-22.12%2B-5FA04E?logo=nodedotjs&logoColor=white)
+
 A web app for **forest and hill-route checkpoints**. Tourist groups register online before they travel and get an **opaque pass code** (with a QR of the same code). At the checkpoint, an officer looks up the code, **approves or rejects entry**, later **records exit**, and sees **live counts** of how many groups are pending, inside, exited or rejected.
 
 Paper registers make it hard for officers to tell which groups are still inside a protected area. Each group receives a random pass code. When an officer approves entry, rejects a group or records exit, MongoDB saves the new status and the history entry together.
@@ -16,7 +22,7 @@ Paper registers make it hard for officers to tell which groups are still inside 
 - Instant form validation, with the same rules enforced again on the server
 
 **Checkpoint officers (JWT login)**
-- Look up a pass by code (case-insensitive; pasting with spaces works)
+- Look up a pass by code (case-insensitive; spaces around a pasted code are ignored)
 - **Approve** or **reject** entry for pending groups, and **record exit** for groups inside, each with an optional note
 - Only the actions valid for the current status are shown
 - Live status counts (pending / inside / exited / rejected) that double as list filters and refresh every 10 s
@@ -294,7 +300,11 @@ This project rebuilds an earlier beginner version of the same idea (Express + My
 | Officer login checked in browser JavaScript (`officer/1234`) | bcrypt + JWT verified on the server for every officer request, rate-limited login |
 | QR contained `TOURIST_ID:<sequential number>` (guessable) | Random opaque pass code with a unique index |
 | Errors returned as plain text with HTTP 200 | Proper status codes and a consistent JSON error format |
-| No input validation | Strict zod schemas on every endpoint |
+| No input validation | zod validation of request bodies, queries and IDs |
 | Status split across `entry_status` / `exit_status` | Single `status` field and an explicit state machine |
 | No audit trail | Embedded `history`, written atomically with each change |
 | No tests | API integration tests plus browser tests for the visitor and officer workflows |
+
+## License
+
+No license file has been added to this repository yet.
